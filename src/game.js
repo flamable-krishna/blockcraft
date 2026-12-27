@@ -75,10 +75,25 @@ export class Game {
 
     this.onResize = () => this.resize();
     window.addEventListener('resize', this.onResize);
+    document.addEventListener('fullscreenchange', this.onResize);
 
     this.lastFrame = performance.now();
     this._loop = this._loop.bind(this);
     requestAnimationFrame(this._loop);
+  }
+
+  requestFullscreen() {
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        return document.documentElement.requestFullscreen().catch(() => {});
+      }
+    } catch {}
+    return Promise.resolve();
+  }
+
+  toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    else this.requestFullscreen();
   }
 
   resize() {

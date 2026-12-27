@@ -16,7 +16,7 @@ export class NetworkClient {
   connect({ url, name, worldName, seed, mode, pos, yaw, pitch }) {
     this.disconnect();
     let target = url;
-    const isDefault = !target || target === 'ws://localhost:8080' || target === 'auto';
+    const isDefault = !target || target === 'auto' || !/^wss?:\/\//i.test(target);
     if (isDefault) {
       const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
       const custom = window.BLOCKCRAFT_WS_URL;

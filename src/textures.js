@@ -299,6 +299,7 @@ export function createTextureManager() {
       transparent: !!opts.transparent,
       opacity: opts.opacity ?? 1,
       alphaTest: opts.transparent ? 0.2 : 0,
+      color: opts.color ?? 0xffffff,
       vertexColors: true,
       side: THREE.FrontSide
     });
@@ -322,6 +323,12 @@ export function createTextureManager() {
     [BLOCK.CACTUS]: mat(textures.cactus),
     [BLOCK.BEDROCK]: mat(textures.bedrock),
     [BLOCK.SNOW]: mat(textures.snow),
+    [BLOCK.FURNACE]: mat(textures.cobble, { color: 0x8a8a8a }),
+    [BLOCK.CHEST]: mat(textures.planks, { color: 0xd8a45c }),
+    [BLOCK.DOOR]: mat(textures.planks, { color: 0xc08a52 }),
+    [BLOCK.FARMLAND]: mat(textures.dirt, { color: 0x8a6340 }),
+    [BLOCK.WHEAT]: mat(textures.grassTop, { color: 0xe8c968, transparent: true, opacity: 0.9 }),
+    [BLOCK.TORCH]: mat(textures.planks, { color: 0xffd36a, transparent: true, opacity: 0.95 }),
   };
 
   function getMaterial(blockId) {
@@ -338,8 +345,8 @@ export function createTextureManager() {
   // face materials by (blockId, face) for mesher
   function getFaceMaterial(blockId, face) {
     // face: 0=px,1=nx,2=py,3=ny,4=pz,5=nz
-    const m = materials[blockId];
-    if (Array.isArray(m)) return m[face];
+    const m = materials[blockId] || materials[BLOCK.DIRT];
+    if (Array.isArray(m)) return m[face] || m[0];
     return m;
   }
 

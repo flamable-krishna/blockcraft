@@ -84,12 +84,13 @@ export class Interface {
   // ---------- Menu bindings ----------
   _bindMenus() {
     const g = this.game;
-    this.el('btn-play').onclick = () => { g.audio.init(); g.audio.play('click'); this.showScreen('world-screen'); };
+    this.el('btn-play').onclick = () => { g.audio.init(); g.audio.play('click'); g.requestFullscreen(); this.showScreen('world-screen'); };
     this.el('btn-continue').onclick = () => {
       const w = SaveSystem.listWorlds()[0];
       if (!w) return;
       const data = SaveSystem.loadWorld(w.name);
       g.audio.init();
+      g.requestFullscreen();
       this.startSaved(data);
     };
     this.el('btn-load-world').onclick = () => { this.renderWorldsList(); this.showScreen('worlds-screen'); };
@@ -116,7 +117,7 @@ export class Interface {
     };
 
     this.el('btn-create-world').onclick = () => {
-      g.audio.init(); g.audio.play('click');
+      g.audio.init(); g.audio.play('click'); g.requestFullscreen();
       const name = (this.el('world-name').value || 'My World').trim().slice(0, 24) || 'My World';
       const seed = (this.el('world-seed').value || '').trim() || String(Math.floor(Math.random() * 1e9));
       const mode = document.querySelector('input[name="gamemode"]:checked').value;
@@ -126,7 +127,7 @@ export class Interface {
       }
       g.startWorld({
         name, seed, mode, multiplayer,
-        serverUrl: this.el('mp-server').value.trim(),
+        serverUrl: /^wss?:\/\//i.test(this.el('mp-server').value.trim()) ? this.el('mp-server').value.trim() : '',
         playerName: (this.el('mp-player-name').value || 'Player').trim()
       });
     };
@@ -147,6 +148,10 @@ export class Interface {
     this.el('btn-close-settings-overlay').onclick = () => {
       this.el('settings-overlay').classList.add('hidden');
       this.el('pause-menu').classList.remove('hidden');
+    };
+    this.el('btn-fullscreen').onclick = () => {
+      g.toggleFullscreen();
+      setTimeout(() => { this.el('btn-fullscreen').textContent = document.fullscreenElement ? 'Exit Full Screen' : 'Full Screen'; }, 100);
     };
     this.el('btn-quit').onclick = () => { g.quitToMenu(); };
 
@@ -177,6 +182,7 @@ export class Interface {
       b.onclick = () => {
         const data = SaveSystem.loadWorld(b.dataset.load);
         this.game.audio.init();
+        this.game.requestFullscreen();
         this.startSaved(data);
       };
     });
