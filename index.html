@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlockCraft - Voxel Sandbox</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%2378c84a'/><rect y='0' width='16' height='4' fill='%236fb344'/><rect y='4' width='16' height='12' fill='%237a5a3a'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Main Menu -->
+    <div id="main-menu" class="screen active">
+      <div class="menu-bg">
+        <div class="menu-noise"></div>
+        <div class="floating-blocks" aria-hidden="true">
+          <span class="fb b1"></span><span class="fb b2"></span><span class="fb b3"></span>
+          <span class="fb b4"></span><span class="fb b5"></span><span class="fb b6"></span>
+        </div>
+      </div>
+      <div class="menu-panel">
+        <p class="eyebrow">A voxel sandbox adventure</p>
+        <h1 class="logo">BLOCK<span>CRAFT</span></h1>
+        <p class="tagline">Explore. Mine. Build. Survive.</p>
+        <div class="menu-actions">
+          <button class="btn primary" id="btn-play">Play</button>
+          <button class="btn" id="btn-continue" disabled>Continue World</button>
+          <button class="btn" id="btn-load-world">Worlds</button>
+          <button class="btn" id="btn-settings">Settings</button>
+          <button class="btn" id="btn-howto">How to Play</button>
+        </div>
+        <div class="menu-footer">
+          <span>v1.0</span>
+          <span>Built with Three.js</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- World Select / Create -->
+    <div id="world-screen" class="screen">
+      <div class="panel-card wide">
+        <div class="panel-header">
+          <button class="btn icon back-btn" data-back="main-menu" aria-label="Back">&#8592;</button>
+          <div>
+            <p class="eyebrow">New Adventure</p>
+            <h2>Create World</h2>
+          </div>
+        </div>
+        <div class="world-form">
+          <label class="field">
+            <span>World Name</span>
+            <input type="text" id="world-name" maxlength="24" value="My World" placeholder="My World" />
+          </label>
+          <label class="field">
+            <span>Seed (optional)</span>
+            <input type="text" id="world-seed" maxlength="20" placeholder="Random" />
+          </label>
+          <div class="field">
+            <span>Game Mode</span>
+            <div class="mode-select">
+              <label class="mode-card selected" data-mode="survival">
+                <input type="radio" name="gamemode" value="survival" checked />
+                <div class="mode-icon survival-icon">&#9876;</div>
+                <div class="mode-info">
+                  <strong>Survival</strong>
+                  <p>Gather resources, manage health and hunger, survive the night.</p>
+                </div>
+              </label>
+              <label class="mode-card" data-mode="creative">
+                <input type="radio" name="gamemode" value="creative" />
+                <div class="mode-icon creative-icon">&#9998;</div>
+                <div class="mode-info">
+                  <strong>Creative</strong>
+                  <p>Unlimited blocks, flying, and no danger. Build freely.</p>
+                </div>
+              </label>
+            </div>
+          </div>
+          <div class="field multiplayer-field">
+            <label class="mp-toggle">
+              <input type="checkbox" id="world-multiplayer" />
+              <span>Online Multiplayer <small>(up to 20 players)</small></span>
+            </label>
+            <div class="mp-options hidden" id="mp-options">
+              <input type="text" id="mp-server" placeholder="Auto (same server)" />
+              <input type="text" id="mp-player-name" maxlength="16" value="Player" placeholder="Your name" />
+              <small id="mp-status">Connect to a running BlockCraft server. Without one, the game runs offline.</small>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" id="btn-create-world">Create & Play</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Load World -->
+    <div id="worlds-screen" class="screen">
+      <div class="panel-card wide">
+        <div class="panel-header">
+          <button class="btn icon back-btn" data-back="main-menu" aria-label="Back">&#8592;</button>
+          <div>
+            <p class="eyebrow">Saved games</p>
+            <h2>Worlds</h2>
+          </div>
+        </div>
+        <div id="worlds-list" class="worlds-list"></div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="settings-screen" class="screen">
+      <div class="panel-card">
+        <div class="panel-header">
+          <button class="btn icon back-btn" data-back="main-menu" aria-label="Back">&#8592;</button>
+          <div>
+            <p class="eyebrow">Tune your experience</p>
+            <h2>Settings</h2>
+          </div>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Render Distance <small data-label="renderDistance">3</small></span>
+            <input type="range" data-setting="renderDistance" id="setting-render-distance" min="2" max="5" step="1" value="3" />
+          </label>
+          <label class="setting-row">
+            <span>Mouse Sensitivity <small data-label="sensitivity">1.0</small></span>
+            <input type="range" data-setting="sensitivity" id="setting-sensitivity" min="0.3" max="2" step="0.1" value="1.0" />
+          </label>
+          <label class="setting-row">
+            <span>Music Volume <small data-label="musicVol">50%</small></span>
+            <input type="range" data-setting="musicVol" id="setting-music" min="0" max="100" step="5" value="50" />
+          </label>
+          <label class="setting-row">
+            <span>SFX Volume <small data-label="sfxVol">70%</small></span>
+            <input type="range" data-setting="sfxVol" id="setting-sfx" min="0" max="100" step="5" value="70" />
+          </label>
+          <label class="setting-row toggle-row">
+            <span>Show FPS</span>
+            <input type="checkbox" data-setting="showFps" id="setting-fps" />
+          </label>
+          <label class="setting-row toggle-row">
+            <span>Day/Night Cycle</span>
+            <input type="checkbox" data-setting="dayNight" id="setting-daynight" checked />
+          </label>
+        </div>
+        <p class="settings-note">Settings are saved automatically.</p>
+      </div>
+    </div>
+
+    <!-- How To Play -->
+    <div id="howto-screen" class="screen">
+      <div class="panel-card wide">
+        <div class="panel-header">
+          <button class="btn icon back-btn" data-back="main-menu" aria-label="Back">&#8592;</button>
+          <div>
+            <p class="eyebrow">Get started</p>
+            <h2>How to Play</h2>
+          </div>
+        </div>
+        <div class="howto-grid">
+          <div class="howto-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span></div>
+          <div class="howto-item"><kbd>Mouse</kbd><span>Look around</span></div>
+          <div class="howto-item"><kbd>Left Click</kbd><span>Break block</span></div>
+          <div class="howto-item"><kbd>Right Click</kbd><span>Place block</span></div>
+          <div class="howto-item"><kbd>Space</kbd><span>Jump (double-tap to fly in Creative)</span></div>
+          <div class="howto-item"><kbd>Shift</kbd><span>Sprint / Fly down</span></div>
+          <div class="howto-item"><kbd>E</kbd><span>Inventory & crafting</span></div>
+          <div class="howto-item"><kbd>1-9</kbd><span>Select hotbar slot</span></div>
+          <div class="howto-item"><kbd>Esc</kbd><span>Pause / unlock mouse</span></div>
+          <div class="howto-item"><kbd>F</kbd><span>Toggle fly (Creative)</span></div>
+        </div>
+        <div class="howto-tips">
+          <h3>Tips</h3>
+          <ul>
+            <li>Punch trees to collect wood, then craft planks and tools.</li>
+            <li>In Survival, keep an eye on your health and hunger bars.</li>
+            <li>Build a shelter before nightfall. Creatures roam in the dark.</li>
+            <li>Use the crafting table recipes in your inventory to make better tools.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Menu -->
+    <div id="pause-menu" class="overlay hidden">
+      <div class="panel-card pause-card">
+        <p class="eyebrow">Game Paused</p>
+        <h2>Paused</h2>
+        <div class="menu-actions">
+          <button class="btn primary" id="btn-resume">Resume</button>
+          <button class="btn" id="btn-save">Save World</button>
+          <button class="btn" id="btn-pause-settings">Settings</button>
+          <button class="btn danger" id="btn-quit">Save & Quit</button>
+        </div>
+        <p id="save-toast" class="save-toast"></p>
+      </div>
+    </div>
+
+    <!-- Settings overlay (in-game) -->
+    <div id="settings-overlay" class="overlay hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <button class="btn icon" id="btn-close-settings-overlay" aria-label="Back">&#8592;</button>
+          <div>
+            <p class="eyebrow">Tune your experience</p>
+            <h2>Settings</h2>
+          </div>
+        </div>
+        <div class="settings-list" id="settings-list-ingame">
+          <!-- mirrored by JS -->
+        </div>
+        <p class="settings-note">Some changes apply after reloading the world.</p>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div id="crosshair">
+        <span></span><span></span>
+      </div>
+      <div id="block-highlight-label"></div>
+
+      <div id="hud-top">
+        <div id="world-badge">
+          <span id="hud-world-name">My World</span>
+          <span id="hud-mode" class="badge">Survival</span>
+        </div>
+        <div id="fps-counter" class="hidden">FPS: <span id="fps-value">0</span></div>
+        <div id="mp-players" class="hidden">&#128101; <span id="mp-count">1</span>/20</div>
+        <div id="time-indicator">
+          <span id="time-icon">&#9728;</span>
+          <span id="time-label">Day</span>
+        </div>
+      </div>
+
+      <div id="chat-panel" class="hidden">
+        <div id="chat-log"></div>
+        <div id="chat-input-wrap" class="hidden">
+          <input type="text" id="chat-input" maxlength="120" placeholder="Type a message..." />
+        </div>
+      </div>
+
+      <div id="hud-bottom">
+        <div id="status-bars">
+          <div class="bar-wrap" id="health-wrap">
+            <span class="bar-label">HP</span>
+            <div class="bar"><div class="bar-fill health" id="health-bar" style="width:100%"></div></div>
+            <span class="bar-value" id="health-value">20</span>
+          </div>
+          <div class="bar-wrap" id="hunger-wrap">
+            <span class="bar-label">Food</span>
+            <div class="bar"><div class="bar-fill hunger" id="hunger-bar" style="width:100%"></div></div>
+            <span class="bar-value" id="hunger-value">20</span>
+          </div>
+        </div>
+        <div id="hotbar"></div>
+        <div id="hud-hint">Press <kbd>E</kbd> for inventory</div>
+      </div>
+
+      <div id="debug-info" class="hidden">
+        <span id="debug-pos"></span>
+        <span id="debug-biome"></span>
+      </div>
+    </div>
+
+    <!-- Inventory / Crafting Overlay -->
+    <div id="inventory-overlay" class="overlay hidden">
+      <div class="inventory-panel">
+        <div class="inv-header">
+          <h2>Inventory</h2>
+          <button class="btn icon" id="btn-close-inv" aria-label="Close">&#10005;</button>
+        </div>
+        <div class="inv-body">
+          <div class="inv-left">
+            <div class="inv-section-label">Crafting</div>
+            <div class="crafting-area">
+              <div class="craft-grid" id="craft-grid">
+                <!-- 2x2 crafting -->
+                <div class="craft-slot" data-craft="0"></div>
+                <div class="craft-slot" data-craft="1"></div>
+                <div class="craft-slot" data-craft="2"></div>
+                <div class="craft-slot" data-craft="3"></div>
+              </div>
+              <div class="craft-arrow">&#10140;</div>
+              <div class="craft-output-wrap">
+                <div class="craft-slot output" id="craft-output" data-craft="output"></div>
+                <span class="craft-output-label">Output</span>
+              </div>
+            </div>
+            <div class="recipe-book">
+              <div class="inv-section-label">Quick Recipes <small>(click to craft)</small></div>
+              <div id="recipe-list" class="recipe-list"></div>
+            </div>
+          </div>
+          <div class="inv-right">
+            <div class="inv-section-label">Backpack</div>
+            <div class="inv-grid" id="inv-grid"></div>
+            <div class="inv-section-label">Hotbar</div>
+            <div class="inv-grid hotbar-grid" id="inv-hotbar"></div>
+          </div>
+        </div>
+        <div class="inv-footer">
+          <span id="inv-hint">Drag to move items. Right-click a stack to split. Click a recipe to auto-craft.</span>
+          <button class="btn small danger" id="btn-drop-item">Drop Selected</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading-screen" class="overlay hidden">
+      <div class="loading-card">
+        <div class="loading-cube">
+          <div class="cube-face front"></div>
+          <div class="cube-face back"></div>
+          <div class="cube-face left"></div>
+          <div class="cube-face right"></div>
+          <div class="cube-face top"></div>
+          <div class="cube-face bottom"></div>
+        </div>
+        <h2>Generating World</h2>
+        <p id="loading-status">Planting trees...</p>
+        <div class="loading-bar"><div class="loading-bar-fill" id="loading-bar-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Death screen -->
+    <div id="death-screen" class="overlay hidden">
+      <div class="panel-card death-card">
+        <p class="eyebrow">Game Over</p>
+        <h2>You Died</h2>
+        <p id="death-reason" class="death-reason">You ran out of health.</p>
+        <div class="menu-actions">
+          <button class="btn primary" id="btn-respawn">Respawn</button>
+          <button class="btn danger" id="btn-death-quit">Quit to Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+node_modules/
+server/worlds/*.json
+blockcraft-standalone.html
+*.log
